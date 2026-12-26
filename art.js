@@ -72,8 +72,12 @@ function art(key,mini=false){
  }
  function palm(right){
    const offset=right&&['wave','waterfall'].includes(key)?-duration/2:0
+   // Reverse each arrow as its hand turns, including the initial still frame.
+   const direction=key==='waterfall'?`<g transform="translate(119 219.5)"><g>
+   <animateTransform attributeName="transform" type="rotate" calcMode="discrete" values="${right?'180;0':'0;180'}" keyTimes="0;0.5" dur="${duration}s" repeatCount="indefinite"/>
+   <g transform="translate(-119 -219.5)">${arrow}</g></g></g>`:arrow
    const angle=key==='fan'?-32:knead?-17:5
-   return `<g transform="${right?mirror:'translate(0 0)'}">${circle?'':arrow}<g transform="translate(${x} ${y})"><g>
+   return `<g transform="${right?mirror:'translate(0 0)'}">${circle?'':direction}<g transform="translate(${x} ${y})"><g>
    ${path?`<animateMotion begin="${offset}s" dur="${duration}s" path="${path}" repeatCount="indefinite" calcMode="paced"/>`:''}
    ${key==='feather'?'<animate attributeName="opacity" values="1;1;.18;.18;1" keyTimes="0;.46;.5;.95;1" dur="8s" repeatCount="indefinite"/>':''}
    <g transform="rotate(${angle}) scale(.69)">${knead?flexFingers():hand}</g></g></g>${circle?arrow:''}</g>`

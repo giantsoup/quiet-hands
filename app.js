@@ -23,12 +23,14 @@ const routines=[
  ['Waist rhythm','Alternating hands & loops','lower','sweep lower wave sweep loops lower sweep wave lower loops wave sweep'],
  ['Connected flow','All six new skills','glide','settle glide waterfall arc fan gather upper arc waterfall sweep wave lower loops wave glide waterfall feather settle']
 ].map(([name,desc,zone,steps])=>({name,desc,zone,steps:steps.split(' ')}))
+const firstAdvancedSession=routines.findIndex(r=>r.steps.some(k=>keys.indexOf(k)>=firstAdvanced))
 const main=document.querySelector('main')
 const btn=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
 function visit(view,index){
  const current=history.state
  if(current?.view!==view||current.index!==index) history.pushState({view,index},'')
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function page(content){
  main.innerHTML=content
  const heading=main.querySelector('h1')
@@ -38,23 +40,39 @@ function page(content){
  window.scrollTo(0,0)
  main.querySelector('.active')?.setAttribute('aria-current','page')
  main.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
- if(matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.bodymap').forEach(s=>s.pauseAnimations())
+ main.querySelectorAll('.demo svg').forEach(svg=>{
+   const panel=svg.closest('.practice')
+   if(panel||reducedMotion.matches){
+     svg.pauseAnimations()
+     svg.setCurrentTime(0)
+   }
+   if(panel)panel.addEventListener('toggle',()=>{
+     if(panel.open&&panel.dataset.paused!=='true')svg.unpauseAnimations()
+     else svg.pauseAnimations()
+   })
+ })
 }
 function nav(tab){
  return `<header><div class="brand"><i>❧</i> Quiet Hands</div><nav>${['Sessions','Learn','Safety'].map((t,i)=>btn(t,'home('+i+')',tab===i?'active':'')).join('')}</nav></header>`
 }
-function home(tab=0){
- visit('home',tab)
+function home(tab=0,advanced=false){
+ visit(advanced?'advanced':'home',tab)
  page(nav(tab)+[sessions,learn,safety][tab]())
+ if(advanced){
+   const heading=main.querySelector('#advanced')
+   heading.tabIndex=-1
+   heading.focus({preventScroll:true})
+   heading.scrollIntoView({block:'start'})
+ }
 }
 function group(title,subtitle,cards){
- return `<div class="row"><h2>${title}</h2><span>${subtitle}</span></div><div class="grid">${cards.join('')}</div>`
+ return `<div class="row"><h2${title==='Advanced'?' id="advanced"':''}>${title}</h2><span>${subtitle}</span></div><div class="grid">${cards.join('')}</div>`
 }
 function sessions(){
  const cards=routines.map((r,i)=>btn(`<span class="thumb">${art(r.zone,true)}</span><span><small>${r.steps.length} min</small><strong>${r.name}</strong><span>${r.desc}</span></span><b>›</b>`,'setup('+i+')','card'))
  return `<section class="hero">${hills}<div><small>Partner massage</small><h1>Take it slow.</h1><p>Learn at your pace.<br>Keep the touch light.</p>${btn('Start learning &nbsp; →','lesson(0)','primary')}</div></section>
- ${group('Foundations','Silent guides',cards.slice(0,4))}
- ${group('Advanced','Light pressure',cards.slice(4))}
+ ${group('Foundations','Silent guides',cards.slice(0,firstAdvancedSession))}
+ ${group('Advanced','Light pressure',cards.slice(firstAdvancedSession))}
  ${btn('Learn the six advanced moves →','lesson('+firstAdvanced+')','link')}
  <p class="foot">All sessions use light touch, face down on a bed. Setup is untimed.</p>`
 }
@@ -78,14 +96,17 @@ function videos(){
 function lesson(i){
  visit('lesson',i)
  const key=keys[i],m=moves[key]
- page(nav(1)+btn('‹ All lessons','home(1)','link')+`<div class="split"><div class="demo">${art(key)}${key==='settle'?'<span class="still">Still touch · No movement</span>':btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div>
+ page(nav(1)+btn('‹ All lessons',i>=firstAdvanced?'home(1,true)':'home(1)','link')+`<div class="split"><div class="demo">${art(key)}${key==='settle'?'<span class="still">Still touch · No movement</span>':btn(reducedMotion.matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div>
  <article><small>${i>=firstAdvanced?'Advanced · ':''}Lesson ${i+1} of ${keys.length}</small><h1>${m[0]}</h1><p class="cue">${m[1]}</p><p>${m[2]}</p><h3>Why this move</h3><p>${m[3]}</p><h3>Avoid</h3><p>${m[4]}</p>
- ${i===keys.length-1?btn('Choose a session →','home()','primary'):btn('Next lesson →','lesson('+(i+1)+')','primary')}</article></div>${i>=firstAdvanced?sources():''}${videos()}`)
+ ${i===keys.length-1?btn('Choose a session →','home(0,true)','primary'):btn('Next lesson →','lesson('+(i+1)+')','primary')}</article></div>${i>=firstAdvanced?sources():''}${videos()}`)
 }
 function toggleArt(button){
  const s=button.closest('.demo').querySelector('.bodymap')
- if(s.animationsPaused())s.unpauseAnimations();else s.pauseAnimations()
- button.textContent=s.animationsPaused()?'Play motion':'Pause motion'
+ const panel=button.closest('.practice')
+ const paused=panel?panel.dataset.paused==='true':s.animationsPaused()
+ if(paused)s.unpauseAnimations();else s.pauseAnimations()
+ button.textContent=paused?'Pause motion':'Play motion'
+ if(panel)panel.dataset.paused=String(!paused)
 }
 const position=`<h3>Settle face down</h3><p>Keep nose and mouth completely clear and neck comfortable. Try a thin pillow under the hips and lower abdomen if it eases back strain. Remove it if worse. Never bury the face in bedding. If breathing or positioning feels awkward, skip this session.</p>
 <h3>Get close without leaning</h3><p>Work from beside the bed with relaxed shoulders. Move around the bed if needed. Use one hand at a time if reaching across is uncomfortable. Keep the other hand off the spine.</p>`
@@ -102,7 +123,13 @@ function safety(){
  <li><a href="https://pubmed.ncbi.nlm.nih.gov/21727288/">Cherkin et al. · Low-back pain trial</a></li>
  <li><a href="https://www.nice.org.uk/guidance/ng59/chapter/Recommendations">NICE · Manual therapy alongside exercise</a></li></ul>${btn('Explore lessons →','home(1)','primary')}</article>`
 }
+let practiceSnapshot
 function setupSafety(i){
+ if(main.querySelector('#start')){
+   practiceSnapshot={index:i,scroll:scrollY,panels:Array.from(main.querySelectorAll('details'),panel=>({
+     open:panel.open,paused:panel.dataset.paused,time:panel.querySelector('svg')?.getCurrentTime()
+   }))}
+ }
  visit('safety',i)
  const back=btn('‹ Return to '+routines[i].name,'setup('+i+')','link return')
  page(back+safety()+back)
@@ -111,18 +138,33 @@ function practice(steps){
  const skills=[...new Set(steps)].filter(k=>keys.indexOf(k)>=firstAdvanced)
  if(!skills.length)return ''
  return `<h3>Practice before starting</h3><p>Try each pattern on a pillow. Keep pressure light. Swap any unfamiliar move for a comfortable glide.</p>
- ${skills.map(k=>`<details class="practice"><summary>${moves[k][0]}</summary><div class="demo">${art(k)}${btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div><p>${moves[k][2]}</p><strong>Avoid</strong><p>${moves[k][4]}</p></details>`).join('')}`
+ ${skills.map(k=>`<details class="practice" data-paused="${reducedMotion.matches}"><summary>${moves[k][0]}</summary><div class="demo">${art(k)}${btn(reducedMotion.matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div><p>${moves[k][2]}</p><strong>Avoid</strong><p>${moves[k][4]}</p></details>`).join('')}`
 }
 function setup(i){
+ const saved=main.querySelector('.return')&&practiceSnapshot?.index===i?practiceSnapshot:null
+ practiceSnapshot=null
  visit('setup',i)
  let r=routines[i]
- page(btn('‹ Sessions','home()','link')+`<article class="reading"><small>${r.steps.length} minutes · Untimed setup</small><h1>${r.name}</h1>
+ page(btn('‹ Sessions',i>=firstAdvancedSession?'home(0,true)':'home()','link')+`<article class="reading"><small>${r.steps.length} minutes · Untimed setup</small><h1>${r.name}</h1>
  <details><summary>Preview the sequence</summary><ol>${r.steps.map(k=>'<li>'+moves[k][0]+' · 1 min</li>').join('')}</ol></details>
  ${practice(r.steps)}${position}<h3>Check comfort & consent</h3>${stopText}
  ${btn('Read safety & when to skip →','setupSafety('+i+')','link')}
  <p>Each move changes automatically after one minute. Keep this page visible. If the screen locks, the session pauses when the browser reports it’s hidden.</p>
  <label><input type="checkbox" onchange="document.querySelector('#start').disabled=!this.checked"> We’ve checked safety, breathing and comfort.</label>
  <button class="primary" id="start" disabled onclick="start(${i})">Start session →</button></article>`)
+ if(saved){
+   main.querySelectorAll('details').forEach((panel,n)=>{
+     const state=saved.panels[n]
+     const svg=panel.querySelector('svg')
+     if(svg){
+       panel.dataset.paused=state.paused
+       svg.setCurrentTime(state.time)
+       panel.querySelector('button').textContent=state.paused==='true'?'Play motion':'Pause motion'
+     }
+     panel.open=state.open
+   })
+   window.scrollTo(0,saved.scroll)
+ }
 }
 let run=null, timer, wake
 async function screenOn(){
@@ -187,7 +229,7 @@ function pausePlay(interrupted=false){
    svg.pauseAnimations()
    screenOff()
  }else{
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.unpauseAnimations()
+   if(!reducedMotion.matches)svg.unpauseAnimations()
    run.last=now
  }
  run.paused=!run.paused
@@ -198,19 +240,26 @@ function pausePlay(interrupted=false){
 function endSession(){
  const resume=!run.paused
  if(resume)pausePlay()
- if(confirm('End this session?')){cleanup();history.replaceState({view:'home',index:0},'');home()}
+ if(confirm('End this session?')){
+   const advanced=routines.indexOf(run.r)>=firstAdvancedSession
+   cleanup()
+   history.replaceState({view:advanced?'advanced':'home',index:0},'')
+   home(0,advanced)
+ }
  else if(resume&&!document.hidden)pausePlay()
 }
 function cleanup(){clearInterval(timer);run=null;screenOff()}
 function finish(){
+ const advanced=routines.indexOf(run.r)>=firstAdvancedSession
  cleanup()
  history.replaceState({view:'home',index:0},'')
- page(`<article class="reading"><small>End of guide</small><h1>Take a moment.</h1><p class="cue">Lift your hands slowly. Ask how the back feels before your partner sits up.</p><p>If a stroke felt uncomfortable, leave it out next time. Check again tomorrow for soreness.</p>${btn('Back to sessions','home()','primary')}</article>`)
+ page(`<article class="reading"><small>End of guide</small><h1>Take a moment.</h1><p class="cue">Lift your hands slowly. Ask how the back feels before your partner sits up.</p><p>If a stroke felt uncomfortable, leave it out next time. Check again tomorrow for soreness.</p>${btn('Back to sessions',advanced?'home(0,true)':'home()','primary')}</article>`)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!run.paused)pausePlay(true)})
 window.addEventListener('pagehide',()=>{if(run&&!run.paused)pausePlay(true)})
 function restore({view,index}={}){
- if(view==='lesson')lesson(index)
+ if(view==='advanced')home(index,true)
+ else if(view==='lesson')lesson(index)
  else if(view==='safety')setupSafety(index)
  else if(view==='setup'||view==='guide'){
    history.replaceState({view:'setup',index},'')
