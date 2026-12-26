@@ -9,7 +9,7 @@ header{margin:4px 0 30px}
 .brand{font-size:30px;white-space:nowrap}
 i{font-style:normal;color:#397867}
 nav{gap:4px}
-button{border:0;cursor:pointer;background:none;color:inherit;padding:12px 17px;min-height:46px;font:600 16px/1.3 inherit;font-family:inherit;font-size:16px;font-weight:600;border-radius:30px;touch-action:manipulation}
+button{border:0;cursor:pointer;background:none;color:inherit;padding:12px 17px;min-height:46px;line-height:1.3;font-family:inherit;font-size:16px;font-weight:600;border-radius:30px;touch-action:manipulation}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.45}
 .active,.controls button:not(.primary){background:var(--pale)}
@@ -101,3 +101,25 @@ main{padding:4px 0}
 }
 .hills{mask-image:linear-gradient(90deg,transparent,black 32%);-webkit-mask-image:linear-gradient(90deg,transparent,black 32%)}
 @media(max-width:760px){.hills g{display:none}}
+main:focus{outline:none}
+.still{display:block;padding:12px;color:var(--muted)}
+main:has(.player){padding:max(6px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+.player{min-height:calc(100svh - max(6px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))}
+@media(max-height:610px) and (orientation:portrait){
+ .player .demo svg{height:20svh}
+ .player .next,.player .controls button{padding:7px 2px}
+ .player .row{margin-bottom:0}
+}
+@media(orientation:landscape) and (max-height:740px){
+ .player h1{font-size:32px;margin:6px 0}
+ #time{font-size:60px}
+ .player .cue{font-size:20px;margin:5px 0}
+ .player .next{margin:8px 0;padding:8px}
+ .player .controls button{padding:10px 0}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .player h1,#time{font-size:26px;margin:0}
+ .player .cue,.player .next{font-size:16px;margin:4px 0}
+ .player .next{padding:4px}
+ .player .demo svg{height:min(48svh,calc(100svh - 181px))}
+}
