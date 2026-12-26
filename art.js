@@ -5,11 +5,17 @@ const motions = {
   fan: [116, 161, 'M0 0 Q-10 -10 -29 -12 Q-10 -10 0 0','M116 161Q106 151 87 149l10-5m-10 5 7 8'],
   upper: [110,175,'M0 0a7 7 0 1 1 14 0a7 7 0 1 1 -14 0','M110 175a7 7 0 1 1 3 6l6 1m-6-1 1 6'],
   lower: [108,271,'M0 0a9 9 0 1 1 18 0a9 9 0 1 1 -18 0','M108 271a9 9 0 1 1 3 7l7 1m-7-1 2 7'],
-  sweep: [117,290,'M0 0 V-49 V0','M117 290v-49m-7 9 7-9 7 9']
+  sweep: [117,290,'M0 0 V-49 V0','M117 290v-49m-7 9 7-9 7 9'],
+  waterfall: [119,286,'M0 0 V-133 V0','M119 286V153m-7 9 7-9 7 9',8],
+  arc: [119,210,'M0 0V-39Q0 -56 -32 -61Q0 -56 0 -39V0','M119 210V171Q119 154 87 149l9-5m-9 5 7 8',8],
+  gather: [101,146,'','',6],
+  wave: [117,287,'M0 0V-37V0','M117 287V250m-6 7 6-7 6 7M111 280l6 7 6-7',6],
+  loops: [111,280,'M0 0a7 7 0 1 1 14 0a7 7 0 1 1 -14 0v-12a7 7 0 1 1 14 0a7 7 0 1 1 -14 0V0','M111 280a7 7 0 1 1 14 0a7 7 0 1 1 -14 0v-12a7 7 0 1 1 3 6l6 1m-6-1 1 6',9],
+  feather: [118,286,'M0 0V-133V0','M118 286V153m-7 9 7-9 7 9',8]
 }
 let illustrationId=0
 function art(key,mini=false){
- const [x,y,path,line]=motions[key]
+ const [x,y,path,line,duration=key==='glide'?8:5]=motions[key]
  const id='body'+(++illustrationId)
  const mirror='translate(300 0) scale(-1 1)'
  const both=markup=>markup+'<g transform="'+mirror+'">'+markup+'</g>'
@@ -49,14 +55,31 @@ function art(key,mini=false){
  <path d="M115 44C111 20 125 6 146 7C168 3 188 20 185 44C184 59 177 66 172 77L169 84Q151 79 131 84L127 75Q115 59 115 44" fill="${paint('hair')}"/>
  <path d="M121 42Q124 16 152 16M127 49Q137 25 166 23M139 51Q149 33 173 34" stroke="#946952" opacity=".38" stroke-width="2" stroke-linecap="round" fill="none"/>`
  const arrow=line?`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${line}" stroke="#fff7e4" stroke-width="5"/><path d="${line}" stroke="#086355" stroke-width="2.8"/></g>`:''
- const circle=key==='upper'||key==='lower'
+ const circle=['upper','lower','loops'].includes(key)
  const hand=`<path d="M-11 34L-11 23C-11 15 -18 11 -18 -1L-20 -20C-20.5 -26 -15 -27 -14 -21L-11 -10L-13 -31C-13.5 -38 -7 -39 -6 -32L-4 -12L-5 -38C-5 -45 2 -45 2 -38L3 -12L4 -34C4 -41 11 -40 11 -33L11 -9Q11 -3 13 -2L19 -12C23 -18 28 -14 25 -8L18 7C16 13 10 16 10 23L11 34Q0 38 -11 34Z" fill="${paint('hand')}" stroke="#174e45" stroke-linejoin="round" stroke-width="1.9"/>
  <path d="M-10 8L-11 -9M-3 10L-4 -10M4 8L4 -9M7 12Q7 5 13 -2M-8 23Q0 25 7 22" stroke="#bb8769" opacity=".57" stroke-width="1.1" stroke-linecap="round" fill="none"/>
  <path d="M-18 -21l1 3M-10 -32l.3 4M-1.5 -39v4M7.5 -35v4M22 -11l-2 3" stroke="#fffdf1" stroke-width="3.4" stroke-linecap="round"/>`
- const hands=both(`${circle?'':arrow}<g transform="translate(${x} ${y})"><g>
- ${path?`<animateMotion dur="${key==='glide'?8:5}s" path="${path}" repeatCount="indefinite" calcMode="paced"/>`:''}
- <g transform="rotate(${key==='fan'?-32:5}) scale(.69)">${hand}</g></g></g>${circle?arrow:''}`)
- const zone=['lower','sweep'].includes(key)?'M118 242Q122 268 116 291':key==='glide'?'M104 144Q122 216 116 291':'M90 139Q116 146 117 186'
+ // Flex the finger pads while the palm stays in place.
+ const knead=key==='gather'
+ function flexFingers(){
+   const open=hand.match(/d="([^"]+)"/)[1]
+   const closed=open.replace('-20 -20C-20.5 -26 -15 -27 -14 -21','-19 -15C-19 -21 -14 -21 -13 -16')
+     .replace('-13 -31C-13.5 -38 -7 -39 -6 -32','-12 -22C-12 -28 -7 -29 -6 -23')
+     .replace('-5 -38C-5 -45 2 -45 2 -38','-5 -26C-5 -33 2 -33 2 -26')
+     .replace('4 -34C4 -41 11 -40 11 -33','4 -23C4 -30 11 -30 11 -23')
+   const outline=hand.split('/>')[0]
+   return outline+`><animate attributeName="d" values="${open};${closed};${open};${open}" keyTimes="0;.35;.75;1" dur="6s" repeatCount="indefinite"/></path>`
+ }
+ function palm(right){
+   const offset=right&&['wave','waterfall'].includes(key)?-duration/2:0
+   const angle=key==='fan'?-32:knead?-17:5
+   return `<g transform="${right?mirror:'translate(0 0)'}">${circle?'':arrow}<g transform="translate(${x} ${y})"><g>
+   ${path?`<animateMotion begin="${offset}s" dur="${duration}s" path="${path}" repeatCount="indefinite" calcMode="paced"/>`:''}
+   ${key==='feather'?'<animate attributeName="opacity" values="1;1;.18;.18;1" keyTimes="0;.46;.5;.95;1" dur="8s" repeatCount="indefinite"/>':''}
+   <g transform="rotate(${angle}) scale(.69)">${knead?flexFingers():hand}</g></g></g>${circle?arrow:''}</g>`
+ }
+ const hands=mini?'':palm(false)+palm(true)
+ const zone=['lower','sweep','wave','loops'].includes(key)?'M118 242Q122 268 116 291':['glide','waterfall','feather'].includes(key)?'M104 144Q122 216 116 291':'M90 139Q116 146 117 186'
  const highlights=both(`<path d="${zone}" stroke="#14695d" stroke-width="38" stroke-linecap="round" opacity=".76" fill="none"/>`)
  return `<svg xmlns="http://www.w3.org/2000/svg" class="bodymap" viewBox="0 0 300 360" ${mini?'aria-hidden="true"':'role="img" aria-label="Back viewed from above, head at top. Keep clear of the dashed spine."'}>${defs}${arms}${torso}${head}${mini?highlights:hands}</svg>`
 }

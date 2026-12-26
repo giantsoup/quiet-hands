@@ -123,3 +123,12 @@ main:has(.player){padding:max(6px,env(safe-area-inset-top)) 0 max(8px,env(safe-a
  .player .next{padding:4px}
  .player .demo svg{height:min(48svh,calc(100svh - 181px))}
 }
+.practice{margin:8px 0}
+.practice .demo{margin-top:12px}
+.practice svg{height:min(34svh,290px)}
+summary{font-weight:600}
+@media(max-width:420px){
+ .card strong{font-size:22px}
+ .player h1{font-size:28px}
+ .next{font-size:16px}
+}

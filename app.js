@@ -4,13 +4,24 @@ const moves = {
  fan:['Shoulder fans','Sweep gently out toward the shoulders, then float back.','Start beside the upper spine. Follow the soft slope toward each shoulder. Stop before the bony tip.','Following the shoulder contour lets you cover a wider area with very little force.','Pressing into the neck or hooking fingers under a shoulder blade.'],
  upper:['Upper circles','Trace small, slow circles on soft muscle beside the upper spine.','Use flat palms. Keep circles small enough to stay between the spine and the inner edge of each shoulder blade. Use still touch if space is limited.','Small circles let you vary the direction of touch without digging into one spot.','Using thumbs or trying to work out a knot.'],
  lower:['Lower circles','Make small, light circles just above the waistband, beside the spine.','Keep your palms on soft muscle between the lowest ribs and pelvis. Make the circles smaller if you feel bone.','This keeps the movement local and lets your partner guide how much touch feels good.','Pushing into the sides of the waist, ribs or hip bones.'],
- sweep:['Short glides','Glide up from the waistband a short distance. Soften on the return.','Keep both hands parallel to the spine. Turn back before the ribs. Shorten the path to fit the space.','A short stroke gives you control over pressure in the small area above the pelvis.','Rocking your weight forward or arching your partner’s lower back.']
-}
+ sweep:['Short glides','Glide up from the waistband a short distance. Soften on the return.','Keep both hands parallel to the spine. Turn back before the ribs. Shorten the path to fit the space.','A short stroke gives you control over pressure in the small area above the pelvis.','Rocking your weight forward or arching your partner’s lower back.'],
+ waterfall:['Waterfall','Glide up one side as the other hand returns lightly. Trade roles.','Place one palm on each side. Start one near the waist and one below the shoulder. Take four slow counts to exchange heights, then reverse. Keep both palms in contact.','Practicing opposite directions makes the changeover smooth. Try it on a pillow first.','Pressing on the return, crossing the midline or reaching across the bed.'],
+ arc:['Glide & fan','Glide up beside the spine, curve toward the shoulders and float back.','Start below the shoulder blades. Trace a narrow J on each side, turning outward before the neck. Return along the same curve with barely any pressure.','Combining a straight glide with a fan teaches you to turn smoothly without an abrupt stop.','Sweeping onto the neck, shoulder tips or bony edges. Shorten the turn if needed.'],
+ gather:['Soft kneading','Gently gather soft shoulder muscle with relaxed fingers, then fully release.','Rest a broad hand on the fleshy back of each shoulder, away from the neck. Let the finger pads curl slightly toward the palm, then open slowly. Leave thumbs relaxed. If you feel bone or cannot find a comfortable spot, use resting palms.','The skill is letting the tissue go completely between small movements. Ask how the first one feels.','Pinching skin, lifting, gripping with the thumb, pulling the shoulder or digging into a knot.'],
+ wave:['Low waves','One palm glides up a few inches while the other glides down. Reverse slowly.','Start just above the waistband with one hand slightly higher. Stay between the pelvis and lowest ribs. Trade heights in three counts, softening as you turn.','The smaller range helps you coordinate two hands while keeping the touch even at each turn.','Traveling onto the ribs, sides of the waist or hip bones. If there is little room, use still touch.'],
+ loops:['Moving circles','Trace two small overlapping circles up each side of the waist. Glide back.','Start on soft muscle above the waistband. Draw a coin-sized circle with each flat palm. Shift slightly toward the head and repeat, then slide lightly to the start. Keep below the ribs.','Moving the center of each circle spreads the touch across a short strip of muscle.','Grinding in one spot, sliding sideways onto the flanks or pressing with the thumbs.'],
+ feather:['Feather finish','Brush upward with soft finger pads. Lift both hands for the return.','Use the flat pads of relaxed fingers on either side of the spine. Barely skim the skin from the waist to below the shoulders. Faded hands mean no contact. If ticklish, switch to a light palm glide.','A lighter last stroke gives a gradual change from movement to rest.','Scratching with nails, dragging skin or pressing down with fingertips.']
+ }
+const keys=Object.keys(moves)
+const firstAdvanced=keys.indexOf('waterfall')
 const routines=[
  ['Quick reset','A little of both','glide','settle glide fan lower sweep'],
  ['Upper back','Shoulders & upper back','upper','settle fan upper fan upper settle upper fan upper settle'],
  ['Lower back','Just above the waist','lower','sweep lower sweep lower sweep lower sweep lower sweep lower'],
- ['Full back','Upper & lower together','glide','settle glide fan upper fan upper settle fan upper glide sweep lower sweep lower sweep lower sweep lower glide settle']
+ ['Full back','Upper & lower together','glide','settle glide fan upper fan upper settle fan upper glide sweep lower sweep lower sweep lower sweep lower glide settle'],
+ ['Shoulder flow','Turns & gentle kneading','upper','settle fan upper arc fan gather settle upper arc gather fan settle'],
+ ['Waist rhythm','Alternating hands & loops','lower','sweep lower wave sweep loops lower sweep wave lower loops wave sweep'],
+ ['Connected flow','All six new skills','glide','settle glide waterfall arc fan gather upper arc waterfall sweep wave lower loops wave glide waterfall feather settle']
 ].map(([name,desc,zone,steps])=>({name,desc,zone,steps:steps.split(' ')}))
 const main=document.querySelector('main')
 const btn=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`
@@ -36,30 +47,45 @@ function home(tab=0){
  visit('home',tab)
  page(nav(tab)+[sessions,learn,safety][tab]())
 }
+function group(title,subtitle,cards){
+ return `<div class="row"><h2>${title}</h2><span>${subtitle}</span></div><div class="grid">${cards.join('')}</div>`
+}
 function sessions(){
- return `<section class="hero">${hills}<div><small>Partner massage</small><h1>Take it slow.</h1><p>Six gentle strokes.<br>Learn at your pace.</p>${btn('Start learning &nbsp; →','lesson(0)','primary')}</div></section>
- <div class="row"><h2>Choose a session</h2><span>Silent guides</span></div><div class="grid">${routines.map((r,i)=>btn(`<span class="thumb">${art(r.zone,true)}</span><span><small>${r.steps.length} min</small><strong>${r.name}</strong><span>${r.desc}</span></span><b>›</b>`,'setup('+i+')','card')).join('')}</div>
+ const cards=routines.map((r,i)=>btn(`<span class="thumb">${art(r.zone,true)}</span><span><small>${r.steps.length} min</small><strong>${r.name}</strong><span>${r.desc}</span></span><b>›</b>`,'setup('+i+')','card'))
+ return `<section class="hero">${hills}<div><small>Partner massage</small><h1>Take it slow.</h1><p>Learn at your pace.<br>Keep the touch light.</p>${btn('Start learning &nbsp; →','lesson(0)','primary')}</div></section>
+ ${group('Foundations','Silent guides',cards.slice(0,4))}
+ ${group('Advanced','Light pressure',cards.slice(4))}
+ ${btn('Learn the six advanced moves →','lesson('+firstAdvanced+')','link')}
  <p class="foot">All sessions use light touch, face down on a bed. Setup is untimed.</p>`
 }
 function learn(){
+ const cards=keys.map((k,i)=>btn(`<span class="thumb">${art(k,true)}</span><span><small>Lesson ${String(i+1).padStart(2,'0')}</small><strong>${moves[k][0]}</strong></span><b>›</b>`,'lesson('+i+')','card'))
  return `<h1>Learn the strokes</h1><p>Practice one movement at a time. The drawings show direction, not exact anatomy or required speed. Head at the top, dashed line down the spine.</p>
  ${btn('Read setup & safety first →','home(2)','link')}
- <div class="grid">${Object.entries(moves).map(([k,m],i)=>btn(`<span class="thumb">${art(k,true)}</span><span><small>Lesson 0${i+1}</small><strong>${m[0]}</strong></span><b>›</b>`,'lesson('+i+')','card')).join('')}</div>${videos()}`
+ ${group('Foundations','01–06',cards.slice(0,firstAdvanced))}
+ ${group('Advanced','07–12',cards.slice(firstAdvanced))}
+ ${sources()}${videos()}`
+}
+function sources(){
+ return `<details><summary>How we designed the advanced moves</summary>
+ <p>Practice the timing on a pillow first. Use the same light touch as the foundations. If a move feels awkward, switch to a familiar glide or skip it.</p>
+ <p><a href="https://streaming.mdanderson.org/transcript/vod_back_mass_tx.html">MD Anderson’s caregiver demonstration</a> describes waterfall strokes, fans, circles and feathering. <a href="https://geriatricpain.org/sites/geriatricpain.org/files/2025-11/FF-Caregivers_Massage-2022.pdf">GeriatricPain.org’s family guide (PDF)</a> covers light kneading and pressure.</p>
+ <p>These sequences, names and timings are our adaptations for practice. Their effectiveness has not been tested. A <a href="https://pubmed.ncbi.nlm.nih.gov/21727288/">low-back pain trial</a> found similar results for relaxation and structural massage.</p></details>`
 }
 function videos(){
  return `<article><h2>Watch real hands</h2><p><a href="https://www.youtube.com/watch?v=W5abVKH7ZlQ&amp;t=11s" target="_blank" rel="noopener">WebMD · Back massage ↗</a> — Watch 0:11–0:21 for gliding alongside the spine. Stop before the body-weight technique.</p><p><a href="https://www.youtube.com/watch?v=2Y9znxQ8IiI" target="_blank" rel="noopener">Children’s Hospital of Philadelphia · Caregiver massage ↗</a> — Pediatric demonstration for context on gentle touch. Skip tools and other body regions.</p></article>`
 }
 function lesson(i){
  visit('lesson',i)
- const key=Object.keys(moves)[i],m=moves[key]
- page(nav(1)+btn('‹ All lessons','home(1)','link')+`<div class="split"><div class="demo">${art(key)}${key==='settle'?'<span class="still">Still touch · No movement</span>':btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Play motion':'Pause motion','toggleArt()','link')}</div>
- <article><small>Lesson ${i+1} of 6</small><h1>${m[0]}</h1><p class="cue">${m[1]}</p><p>${m[2]}</p><h3>Why this move</h3><p>${m[3]}</p><h3>Avoid</h3><p>${m[4]}</p>
- ${i===5?btn('Choose a session →','home()','primary'):btn('Next lesson →','lesson('+(i+1)+')','primary')}</article></div>${videos()}`)
+ const key=keys[i],m=moves[key]
+ page(nav(1)+btn('‹ All lessons','home(1)','link')+`<div class="split"><div class="demo">${art(key)}${key==='settle'?'<span class="still">Still touch · No movement</span>':btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div>
+ <article><small>${i>=firstAdvanced?'Advanced · ':''}Lesson ${i+1} of ${keys.length}</small><h1>${m[0]}</h1><p class="cue">${m[1]}</p><p>${m[2]}</p><h3>Why this move</h3><p>${m[3]}</p><h3>Avoid</h3><p>${m[4]}</p>
+ ${i===keys.length-1?btn('Choose a session →','home()','primary'):btn('Next lesson →','lesson('+(i+1)+')','primary')}</article></div>${i>=firstAdvanced?sources():''}${videos()}`)
 }
-function toggleArt(){
- const s=document.querySelector('.bodymap')
+function toggleArt(button){
+ const s=button.closest('.demo').querySelector('.bodymap')
  if(s.animationsPaused())s.unpauseAnimations();else s.pauseAnimations()
- document.querySelector('.demo button').textContent=s.animationsPaused()?'Play motion':'Pause motion'
+ button.textContent=s.animationsPaused()?'Play motion':'Pause motion'
 }
 const position=`<h3>Settle face down</h3><p>Keep nose and mouth completely clear and neck comfortable. Try a thin pillow under the hips and lower abdomen if it eases back strain. Remove it if worse. Never bury the face in bedding. If breathing or positioning feels awkward, skip this session.</p>
 <h3>Get close without leaning</h3><p>Work from beside the bed with relaxed shoulders. Move around the bed if needed. Use one hand at a time if reaching across is uncomfortable. Keep the other hand off the spine.</p>`
@@ -81,12 +107,18 @@ function setupSafety(i){
  const back=btn('‹ Return to '+routines[i].name,'setup('+i+')','link return')
  page(back+safety()+back)
 }
+function practice(steps){
+ const skills=[...new Set(steps)].filter(k=>keys.indexOf(k)>=firstAdvanced)
+ if(!skills.length)return ''
+ return `<h3>Practice before starting</h3><p>Try each pattern on a pillow. Keep pressure light. Swap any unfamiliar move for a comfortable glide.</p>
+ ${skills.map(k=>`<details class="practice"><summary>${moves[k][0]}</summary><div class="demo">${art(k)}${btn(matchMedia('(prefers-reduced-motion: reduce)').matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div><p>${moves[k][2]}</p><strong>Avoid</strong><p>${moves[k][4]}</p></details>`).join('')}`
+}
 function setup(i){
  visit('setup',i)
  let r=routines[i]
  page(btn('‹ Sessions','home()','link')+`<article class="reading"><small>${r.steps.length} minutes · Untimed setup</small><h1>${r.name}</h1>
  <details><summary>Preview the sequence</summary><ol>${r.steps.map(k=>'<li>'+moves[k][0]+' · 1 min</li>').join('')}</ol></details>
- ${position}<h3>Check comfort & consent</h3>${stopText}
+ ${practice(r.steps)}${position}<h3>Check comfort & consent</h3>${stopText}
  ${btn('Read safety & when to skip →','setupSafety('+i+')','link')}
  <p>Each move changes automatically after one minute. Keep this page visible. If the screen locks, the session pauses when the browser reports it’s hidden.</p>
  <label><input type="checkbox" onchange="document.querySelector('#start').disabled=!this.checked"> We’ve checked safety, breathing and comfort.</label>
