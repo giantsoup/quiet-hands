@@ -80,6 +80,8 @@ function learn(){
  const cards=keys.map((k,i)=>btn(`<span class="thumb">${art(k,true)}</span><span><small>Lesson ${String(i+1).padStart(2,'0')}</small><strong>${moves[k][0]}</strong></span><b>›</b>`,'lesson('+i+')','card'))
  return `<h1>Learn the strokes</h1><p>Practice one movement at a time. The drawings show direction, not exact anatomy or required speed. Head at the top, dashed line down the spine.</p>
  ${btn('Read setup & safety first →','home(2)','link')}
+ <p>Most research looks at whole massages or touch in a lab. Each lesson explains a possible benefit and what the research can tell us.</p>
+ ${science()}
  ${group('Foundations','01–06',cards.slice(0,firstAdvanced))}
  ${group('Advanced','07–12',cards.slice(firstAdvanced))}
  ${sources()}${videos()}`
@@ -97,7 +99,8 @@ function lesson(i){
  visit('lesson',i)
  const key=keys[i],m=moves[key]
  page(nav(1)+btn('‹ All lessons',i>=firstAdvanced?'home(1,true)':'home(1)','link')+`<div class="split"><div class="demo">${art(key)}${key==='settle'?'<span class="still">Still touch · No movement</span>':btn(reducedMotion.matches?'Play motion':'Pause motion','toggleArt(this)','link')}</div>
- <article><small>${i>=firstAdvanced?'Advanced · ':''}Lesson ${i+1} of ${keys.length}</small><h1>${m[0]}</h1><p class="cue">${m[1]}</p><p>${m[2]}</p><h3>Why this move</h3><p>${m[3]}</p><h3>Avoid</h3><p>${m[4]}</p>
+ <article><small>${i>=firstAdvanced?'Advanced · ':''}Lesson ${i+1} of ${keys.length}</small><h1>${m[0]}</h1><p class="cue">${m[1]}</p>${rationale(key)}
+ <h3>How to do it</h3><p>${m[2]}</p><p>${m[3]}</p><h3>Avoid</h3><p>${m[4]}</p>
  ${i===keys.length-1?btn('Choose a session →','home(0,true)','primary'):btn('Next lesson →','lesson('+(i+1)+')','primary')}</article></div>${i>=firstAdvanced?sources():''}${videos()}`)
 }
 function toggleArt(button){
