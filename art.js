@@ -1,33 +1,64 @@
-// Posterior view. Mirrored palms stay outside the dashed midline.
+// Posterior view, mirrored across x=150. The dots mark the spinal midline.
 const motions = {
-  settle: [121, 109, 'M0 0v0', ''],
-  glide: [116, 202, 'M0 0 V-103 V0', 'M116 202V99m-6 8 6-8 6 8'],
-  fan: [118, 108, 'M0 0 Q-8 -13 -30 -16 Q-8 -13 0 0','M118 108Q110 95 88 92l8-5m-8 5 5 8'],
-  upper: [114,116,'M0 0a7 7 0 1 1 14 0a7 7 0 1 1 -14 0','M114 116a7 7 0 1 1 3 6l6 1m-6-1 1 6'],
-  lower: [102,198,'M0 0a11 11 0 1 1 22 0a11 11 0 1 1 -22 0','M102 198a11 11 0 1 1 4 8l9 1m-9-1 2 8'],
-  sweep: [113,209,'M0 0 V-39 V0','M113 209v-39m-6 8 6-8 6 8']
+  settle: [121, 158, '', ''],
+  glide: [119, 286, 'M0 0 V-133 V0', 'M119 286V153m-7 9 7-9 7 9'],
+  fan: [116, 161, 'M0 0 Q-10 -10 -29 -12 Q-10 -10 0 0','M116 161Q106 151 87 149l10-5m-10 5 7 8'],
+  upper: [110,175,'M0 0a7 7 0 1 1 14 0a7 7 0 1 1 -14 0','M110 175a7 7 0 1 1 3 6l6 1m-6-1 1 6'],
+  lower: [108,271,'M0 0a9 9 0 1 1 18 0a9 9 0 1 1 -18 0','M108 271a9 9 0 1 1 3 7l7 1m-7-1 2 7'],
+  sweep: [117,290,'M0 0 V-49 V0','M117 290v-49m-7 9 7-9 7 9']
 }
+let illustrationId=0
 function art(key,mini=false){
- let [x,y,path,line]=motions[key]||motions.glide
- const half = flip => `<g transform="${flip?'translate(300 0) scale(-1 1)':''}">
- <path fill="#e8b491" stroke="#ab7157" stroke-width="1.4" d="M150 37H129 Q131 57 113 62 L72 73 Q51 79 49 108 L41 207 Q40 225 61 223 L76 137Q89 175 80 205L70 241H150"/>
- <path fill="#cf8b6a" opacity=".42" d="M76 103Q79 125 91 144Q83 183 90 202L76 233Q85 179 76 137L61 223L64 151Z"/>
- <path stroke="#b57658" stroke-width="1.4" fill="none" d="M76 109v28M78 86Q99 86 98 138Q88 133 83 119M91 212Q110 201 127 220M125 58Q131 75 140 80"/>
- </g>`
+ const [x,y,path,line]=motions[key]
+ const id='body'+(++illustrationId)
+ const mirror='translate(300 0) scale(-1 1)'
+ const both=markup=>markup+'<g transform="'+mirror+'">'+markup+'</g>'
+ const paint=name=>'url(#'+id+name+')'
+ const gradient=(name,colors,radial=false)=>{
+   const type=radial?'radialGradient':'linearGradient'
+   return `<${type} id="${id}${name}">${colors.map(([offset,color,opacity=1])=>`<stop offset="${offset}%" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</${type}>`
+ }
+ const defs=`<defs>
+ ${gradient('skin',[[0,'#ba704e'],[14,'#db9068'],[32,'#f1b78d'],[47,'#e9a67d'],[50,'#dc936e'],[53,'#e9a67d'],[68,'#f1b78d'],[86,'#db9068'],[100,'#ba704e']])}
+ ${gradient('arm',[[0,'#b46b4a'],[29,'#e6a078'],[52,'#ecac81'],[88,'#bf7354'],[100,'#975037']])}
+ ${gradient('light',[[0,'#ffe0b5',.65],[100,'#ffe0b5',0]],true)}
+ ${gradient('shade',[[0,'#8b432e',.36],[100,'#8b432e',0]],true)}
+ ${gradient('hair',[[0,'#714938'],[72,'#4e3028'],[100,'#352521']],true)}
+ ${gradient('cloth',[[0,'#356c62'],[35,'#679d8d'],[70,'#538f7f'],[100,'#336c64']])}
+ ${gradient('hand',[[0,'#f6d8b4'],[35,'#fff5da'],[75,'#ffedce'],[100,'#f1cea8']])}
+ </defs>`
+ const arms=both(`<path fill="${paint('arm')}" stroke="#a35e43" d="M88 116C62 117 52 132 50 156S45 190 42 214L37 245C33 258 29 267 28 282S26 326 21 364H50C51 340 65 302 65 276Q64 265 69 250C82 217 82 189 91 176Z"/>
+ <path d="M38 257Q47 267 59 258Q45 272 38 257M55 168Q62 170 73 158Q66 172 55 168" fill="#9c553c" opacity=".37"/>
+ <ellipse cx="48" cy="276" rx="14" ry="33" fill="${paint('light')}" opacity=".45"/>`)
+ const torso=`<path fill="${paint('skin')}" stroke="none" d="M127 63C128 85 126 92 114 99Q103 106 78 117C62 124 55 144 68 166C76 179 75 192 80 211C86 233 93 247 91 267C90 293 75 303 75 330V360H225V330C225 303 210 293 209 267C207 247 214 233 220 211C225 192 224 179 232 166C245 144 238 124 222 117Q197 106 186 99C174 92 172 85 173 63Z"/>
+ <ellipse cx="150" cy="88" rx="36" ry="26" fill="${paint('shade')}"/>
+ ${both(`<ellipse cx="88" cy="140" rx="32" ry="24" fill="${paint('light')}"/>
+ <path d="M128 87Q129 111 91 123Q127 105 128 87" fill="#b66d50" opacity=".62"/>
+ <path d="M66 159C77 173 82 178 93 179C80 186 99 226 97 246Q90 235 81 205Q78 174 66 159" fill="#a45339" opacity=".27"/>
+ <path d="M80 139Q102 126 111 143C119 159 109 182 113 197Q96 189 86 172Q99 186 109 190C109 174 115 151 107 142Q98 132 80 139" fill="#ac5c41" opacity=".26"/>
+ <ellipse cx="96" cy="162" rx="24" ry="41" fill="${paint('light')}" transform="rotate(-17 96 162)"/>
+ <path d="M127 140Q124 189 132 218T136 287Q142 258 137 220T127 140" fill="#ae5d43" opacity=".21"/>
+ <ellipse cx="129" cy="229" rx="13" ry="84" fill="${paint('light')}" opacity=".6"/>
+ <path d="M91 278Q118 286 134 307Q109 287 91 278" fill="#af6147" opacity=".48"/>
+ <ellipse cx="127" cy="300" rx="6" ry="7" fill="${paint('shade')}"/>`)}
+ <path d="M150 111V305" stroke="#914532" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 7"/>
+ <path fill="${paint('cloth')}" d="M74 313Q150 325 226 313L232 360H68Z"/>
+ <path fill="none" stroke="#a5c9b8" stroke-width="3" d="M74 319Q150 331 226 319"/>
+ <path fill="#31675d" opacity=".38" d="M73 329Q117 343 183 328Q101 349 69 341M227 333Q187 348 133 350Q204 349 229 344"/>`
+ const head=`${both(`<path d="M119 46C107 37 110 68 119 69L125 59Z" fill="#cd825c" stroke="#a35e43"/>`)}
+ <path d="M115 44C111 20 125 6 146 7C168 3 188 20 185 44C184 59 177 66 172 77L169 84Q151 79 131 84L127 75Q115 59 115 44" fill="${paint('hair')}"/>
+ <path d="M121 42Q124 16 152 16M127 49Q137 25 166 23M139 51Q149 33 173 34" stroke="#946952" opacity=".38" stroke-width="2" stroke-linecap="round" fill="none"/>`
  const arrow=line?`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${line}" stroke="#fff7e4" stroke-width="5"/><path d="${line}" stroke="#086355" stroke-width="2.8"/></g>`:''
- const hand=flip=>`<g transform="${flip?'translate(300 0) scale(-1 1)':''}">
- ${key==='upper'||key==='lower'?'':arrow}
- <g transform="translate(${x} ${y})"><g>
- <animateMotion dur="${key==='glide'?8:5}s" path="${path}" repeatCount="indefinite" calcMode="paced"/>
- <g transform="rotate(${key==='fan'?-41:9}) scale(.65)" fill="#fff7e4" stroke="#164f46" stroke-width="2">
- <path d="M-14 27L-13 17Q-20 10 -20 -2V-21a4 4 0 0 1 8 0v14v-22a4 4 0 0 1 8 0v21v-26a4 4 0 0 1 8 0v26v-21a4 4 0 0 1 8 0V0l6-10q8-7 8 2L18 10Q15 15 11 18L12 27Z"/>
- <path d="M-9 15Q0 18 8 15" fill="none"/></g></g></g>${key==='upper'||key==='lower'?arrow:''}</g>`
- return `<svg class="bodymap" viewBox="0 0 300 260" ${mini?'aria-hidden="true"':'role="img" aria-label="Back viewed from above, head at top. Keep clear of the dashed spine."'}>
- ${half(false)}${half(true)}<path d="M150 40V240" stroke="#e8b491" stroke-width="4"/>
- <ellipse cx="150" cy="32" rx="27" ry="30" fill="#604239"/><path d="M134 17q14-13 29-5" fill="none" stroke="#856154" stroke-width="4" stroke-linecap="round"/>
- <path d="M150 73V226" stroke="#984833" stroke-dasharray="4 5" stroke-width="3"/>
- <path d="M68 232Q150 242 232 232L237 260H63Z" fill="#488779"/>
- ${mini? [0,1].map(i=>`<rect x="${i?161:83}" y="${['lower','sweep'].includes(key)?169:81}" width="56" height="${['upper','fan','settle'].includes(key)?59:['lower','sweep'].includes(key)?54:139}" rx="26" fill="#14695d" opacity=".72"/>`).join(''):hand(false)+hand(true)}</svg>`
+ const circle=key==='upper'||key==='lower'
+ const hand=`<path d="M-11 34L-11 23C-11 15 -18 11 -18 -1L-20 -20C-20.5 -26 -15 -27 -14 -21L-11 -10L-13 -31C-13.5 -38 -7 -39 -6 -32L-4 -12L-5 -38C-5 -45 2 -45 2 -38L3 -12L4 -34C4 -41 11 -40 11 -33L11 -9Q11 -3 13 -2L19 -12C23 -18 28 -14 25 -8L18 7C16 13 10 16 10 23L11 34Q0 38 -11 34Z" fill="${paint('hand')}" stroke="#174e45" stroke-linejoin="round" stroke-width="1.9"/>
+ <path d="M-10 8L-11 -9M-3 10L-4 -10M4 8L4 -9M7 12Q7 5 13 -2M-8 23Q0 25 7 22" stroke="#bb8769" opacity=".57" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+ <path d="M-18 -21l1 3M-10 -32l.3 4M-1.5 -39v4M7.5 -35v4M22 -11l-2 3" stroke="#fffdf1" stroke-width="3.4" stroke-linecap="round"/>`
+ const hands=both(`${circle?'':arrow}<g transform="translate(${x} ${y})"><g>
+ ${path?`<animateMotion dur="${key==='glide'?8:5}s" path="${path}" repeatCount="indefinite" calcMode="paced"/>`:''}
+ <g transform="rotate(${key==='fan'?-32:5}) scale(.69)">${hand}</g></g></g>${circle?arrow:''}`)
+ const zone=['lower','sweep'].includes(key)?'M118 242Q122 268 116 291':key==='glide'?'M104 144Q122 216 116 291':'M90 139Q116 146 117 186'
+ const highlights=both(`<path d="${zone}" stroke="#14695d" stroke-width="38" stroke-linecap="round" opacity=".76" fill="none"/>`)
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="bodymap" viewBox="0 0 300 360" ${mini?'aria-hidden="true"':'role="img" aria-label="Back viewed from above, head at top. Keep clear of the dashed spine."'}>${defs}${arms}${torso}${head}${mini?highlights:hands}</svg>`
 }
 const hills = `<svg class="hills" aria-hidden="true" viewBox="0 0 480 240" preserveAspectRatio="xMaxYMax slice">
 <circle cx="333" cy="108" r="66" fill="#ffcf8d"/>

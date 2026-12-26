@@ -32,7 +32,7 @@ h3{margin:20px 0 4px;font-size:19px}
 .card:nth-child(2n) .thumb{background:#fae6d6}
 .card:nth-child(3n) .thumb{background:#f2e9c9}
 .bodymap{display:block;width:100%}
-.thumb svg{margin:8% 0 0;width:118%;margin-left:-9%}
+.thumb svg{margin:4% auto 0;width:85%}
 .foot{text-align:center;margin:22px auto}
 .link,a{color:#175f55;text-underline-offset:4px}
 .link{padding-left:0}
